@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PDF Upload Test</title>
+</head>
+
+<body>
+    <h1>PDF Upload Test</h1>
+
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="pdf" accept=".pdf" required>
+        <button type="submit">Upload PDF</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            const fileInput = document.querySelector('input[type="file"]');
+
+            formData.append('pdf', fileInput.files[0]);
+
+            try {
+                const response = await fetch('http://localhost:3000/upload-pdf', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                document.getElementById('result').innerHTML =
+                    `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+
+                if (result.success) {
+                    // Create download link
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = `http://localhost:3000${result.downloadUrl}`;
+                    downloadLink.textContent = 'Download Uploaded PDF';
+                    downloadLink.style.display = 'block';
+                    downloadLink.style.marginTop = '10px';
+                    document.getElementById('result').appendChild(downloadLink);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = 'Upload failed';
+            }
+        });
+    </script>
+</body>
+
+</html>
